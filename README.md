@@ -47,7 +47,7 @@ There is **no tunnel, no ngrok account, and no terminal to keep open**.
 | Claude Desktop app | Cowork lives inside it; it launches the local server |
 | Internet connection | One-time: download tools/dependencies |
 
-**You do NOT need** Python, Git, ngrok, or any developer tools installed. The setup script installs what it needs.
+Install [`uv`](https://docs.astral.sh/uv/) and make sure it is on PATH before running setup. The local setup does not require a separate Python installation or ngrok. Use the ZIP download if you do not have Git.
 
 ### Step 0: Install pyRevit
 
@@ -68,7 +68,7 @@ pyRevit is a free add-in that lets scripts run inside Revit. The MCP server talk
 
 The setup script in Step 2 **enables pyRevit Routes for you automatically**. (If it can't, enable it manually: pyRevit tab > Settings > Routes > **Enable Routes Server** > Save Settings.)
 
-**How to verify Routes:** browse to `http://localhost:48884/` with Revit open — any response (even an error page) means it's working. If you get "can't reach this page", see the [Troubleshooting](#troubleshooting) table.
+**How to verify Routes:** With a project open in Revit, open the [MCP status endpoint](http://localhost:48884/revit_mcp/status/). Look for a JSON response with `api_name` set to `revit_mcp` and `health` set to `healthy`. If you cannot reach it, see [Troubleshooting](#troubleshooting).
 
 ### Step 1: Download this repo
 
@@ -79,7 +79,7 @@ The setup script in Step 2 **enables pyRevit Routes for you automatically**. (If
 ### Step 2: One-time setup
 
 Double-click **`setup-revit-mcp.bat`**. It automatically:
-- Installs `uv` (brings its own Python — nothing touches your system Python)
+- Checks that `uv` is available on PATH
 - Installs the MCP server dependencies
 - **Enables pyRevit Routes** (port 48884)
 - **Wires the `revit` connector into Claude Desktop** (writes `mcpServers` into your `claude_desktop_config.json`, backing it up first)
@@ -138,20 +138,7 @@ connector. Not needed for Claude Desktop / Cowork.
 /plugin install revit-bim@revit-mcp
 ```
 
-Then configure the MCP server connection in your project:
-
-```json
-// .mcp.json in your project
-{
-  "mcpServers": {
-    "revit": {
-      "command": "uv",
-      "args": ["run", "main.py"],
-      "cwd": "/path/to/mcp-server"
-    }
-  }
-}
-```
+The plugin configures and launches its bundled MCP server. Install [`uv`](https://docs.astral.sh/uv/) and make sure it is on PATH.
 
 #### Option B: Direct MCP server
 
@@ -207,13 +194,16 @@ revit-mcp-plugin/
 ├── setup-revit-mcp.bat/.ps1           # One-time LOCAL setup (no ngrok) — default
 ├── setup-web-mobile.bat/.ps1          # Optional: ngrok setup for web/phone
 ├── start-revit-mcp.bat/.ps1           # Per-session launcher (web/mobile path only)
+├── docs/                              # Design notes and implementation plans
 ├── lib/                               # Setup helpers (config detect, connector, Routes)
 ├── tests/                             # Setup unit tests (PowerShell)
 └── revit-bim/                         # The plugin
     ├── .claude-plugin/plugin.json     # Plugin manifest
+    ├── .mcp.json                      # Bundled server configuration
     ├── CONNECTORS.md                  # Connection setup docs
     ├── README.md                      # Plugin docs
     ├── commands/                      # 5 slash commands
+    ├── mcp-server/                    # Bundled MCP server
     └── skills/revit-bim/             # BIM knowledge + references (incl. mcp-clients.md)
 ```
 
@@ -225,7 +215,7 @@ revit-mcp-plugin/
 - **Windows 10/11**
 - **Internet connection**
 
-No Python, Git, or developer tools required — the setup script installs everything.
+The local setup and Marketplace plugin require [`uv`](https://docs.astral.sh/uv/) on PATH.
 
 ## Contributing
 
